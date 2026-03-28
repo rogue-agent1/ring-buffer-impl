@@ -1,57 +1,36 @@
 #!/usr/bin/env python3
-"""ring_buffer — Fixed-size circular buffer with O(1) operations. Zero deps."""
+"""Ring buffer (circular buffer) implementation."""
 import sys
 
 class RingBuffer:
     def __init__(self, capacity):
-        self.capacity = capacity
-        self.buffer = [None] * capacity
-        self.head = 0
-        self.tail = 0
-        self.size = 0
-
+        self.buf = [None]*capacity; self.cap = capacity
+        self.head = 0; self.tail = 0; self.size = 0
     def push(self, item):
-        self.buffer[self.tail] = item
-        self.tail = (self.tail + 1) % self.capacity
-        if self.size == self.capacity:
-            self.head = (self.head + 1) % self.capacity
-        else:
-            self.size += 1
-
+        self.buf[self.tail] = item
+        if self.size == self.cap: self.head = (self.head+1) % self.cap
+        else: self.size += 1
+        self.tail = (self.tail+1) % self.cap
     def pop(self):
-        if self.size == 0:
-            raise IndexError("empty buffer")
-        item = self.buffer[self.head]
-        self.head = (self.head + 1) % self.capacity
-        self.size -= 1
+        if self.size == 0: return None
+        item = self.buf[self.head]
+        self.head = (self.head+1) % self.cap; self.size -= 1
         return item
-
-    def peek(self):
-        if self.size == 0:
-            raise IndexError("empty buffer")
-        return self.buffer[self.head]
-
-    def __len__(self):
-        return self.size
-
+    def peek(self): return self.buf[self.head] if self.size else None
+    def __len__(self): return self.size
     def __iter__(self):
         idx = self.head
         for _ in range(self.size):
-            yield self.buffer[idx]
-            idx = (idx + 1) % self.capacity
+            yield self.buf[idx]; idx = (idx+1) % self.cap
+    def __repr__(self): return f"RingBuffer({list(self)})"
 
-    def __repr__(self):
-        return f"RingBuffer({list(self)})"
-
-def main():
+if __name__ == '__main__':
     rb = RingBuffer(5)
+    print("Ring Buffer (capacity=5):\n")
     for i in range(8):
         rb.push(i)
-        print(f"push({i}) -> {rb} (size={len(rb)})")
-    print(f"\npop: {rb.pop()}")
-    print(f"pop: {rb.pop()}")
-    print(f"peek: {rb.peek()}")
-    print(f"remaining: {rb}")
-
-if __name__ == "__main__":
-    main()
+        print(f"  push({i}) → {rb} (size={len(rb)})")
+    print()
+    while len(rb):
+        v = rb.pop()
+        print(f"  pop() → {v}, remaining: {rb}")
